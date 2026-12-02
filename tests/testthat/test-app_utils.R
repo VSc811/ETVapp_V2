@@ -56,29 +56,30 @@ testthat::test_that(
     testthat::expect_equal(mb_values[1], (7.68 / 4.63) / mb_peaks[1, "R_m"])
     testthat::expect_null(calc_massbias(1, 1, "test"))
 
-    mf <- calc_massflow(1:10)
-    testthat::expect_true(is.numeric(mf))
-    testthat::expect_equal(mf[5], 13.08, tolerance = 0.01)
+    mf <- calc_massflow(x = 2, n_trans = 16.64236, As_iso1 = 7.68, As_iso2 = 4.36, Asp_iso1 = 91.06, Asp_iso2 = 0.08, V_fl = 0.0075, c_sp = 19581.71, DF = 20)
 
-    set.seed(0) # $$JL: The tests below failed because you computed them on a random data (runif(5)). I fixed the random number generator using set.seed(0). Now it works.
+    testthat::expect_true(is.numeric(mf))
+    testthat::expect_equal(mf, 178.023, tolerance = 0.01)
+
+    set.seed(0)
     df <- data.frame(x=1:5, y=sort(runif(5)))
-    out1 <- calc_cali_mod(df = df, wf = "ExtCal")
+    out1 <- calc_cali_mod(df = df, wf = "ExtCal", ExtCal_unit = "pg")
     out2 <- calc_cali_mod(df = df, wf = "ExtGasCal", ExtGasCal_unit = "mL/min")
     out3 <- calc_cali_mod(df = df, wf = "oIDMS")
 
     testthat::expect_true(is.data.frame(out1))
     testthat::expect_equal(ncol(out1), 5)
-    testthat::expect_equal(colnames(out1)[3], "Intercept [cts]")
-    testthat::expect_equal(out1[,c(3)], 0.06, tolerance = 0.01) # VS: Should work, but test fails. $$JL: See explanation above
+    testthat::expect_equal(colnames(out1), c("Slope [cts/pg]", "Slope error [cts/pg]", "Intercept [cts]", "Intercept error [cts]", "R square "))
+    testthat::expect_equal(out1[,c(3)], 0.06, tolerance = 0.01)
 
     testthat::expect_true(is.data.frame(out2))
     testthat::expect_equal(ncol(out2), 5)
-    testthat::expect_equal(colnames(out2)[1], "Slope [cps s/\u00b5g]")
-    testthat::expect_equal(out1[,c(1)], 0.18, tolerance = 0.01) # VS: Should work, but test fails.
+    testthat::expect_equal(colnames(out2), c("Slope [cps s/\u00b5g]", "Slope error [cps s/\u00b5g]", "Intercept [cps]", "Intercept error [cps]", "R square "))
+    testthat::expect_equal(out1[,c(1)], 0.18, tolerance = 0.01)
 
     testthat::expect_true(is.data.frame(out3))
     testthat::expect_equal(ncol(out3), 5)
-    testthat::expect_equal(colnames(out3)[2], "Slope error [cps L/\u00b5g]")
+    testthat::expect_equal(colnames(out3), c("Slope [cps L/\u00b5g]", "Slope error [cps L/\u00b5g]", "Intercept [cps]", "Intercept error [cps]", "R square "))
 
     sp_data <- ETVapp::ETVapp_testdata[["oIDMS"]][["sp_particle"]][[1]]
     n_trans <- calc_transeff(sp_data, int_col = "197Au", LFD = 20000, cali_slope = 1500,
@@ -86,8 +87,14 @@ testthat::test_that(
 
     testthat::expect_true(is.data.frame(n_trans))
     testthat::expect_equal(ncol(n_trans), 4)
+    testthat::expect_equal(colnames(n_trans), c("Signal response [cps*L/\u00b5g]", "Detected particle number [/min]", "Detected particle mass [fg]", "Calculated trans_eff [%]"))
     testthat::expect_equal(n_trans[,4], 14.2, tolerance = 0.01)
+  }
+)
 
+testthat::test_that(
+  desc = "Test that additional functions works",
+  code = {
     iso1 <- get_iso_info(x="198Hg")
     iso2 <- get_iso_info(x="X_32S_corr")
     iso3 <- get_iso_info(x="15S")
@@ -101,6 +108,12 @@ testthat::test_that(
     testthat::expect_equal(iso3, 0)
     testthat::expect_true(is.numeric(iso4))
     testthat::expect_equal(iso4, 2)
+
+    set.seed(0)
+    df <- data.frame(x=1:5, y=sort(runif(5)))
+    df2 <- limit_digits(df, n=3, cols=2)
+
+    testthat::expect_equal(df2[1,2], 0.266)
   }
 )
 
@@ -113,8 +126,21 @@ testthat::test_that(
     testthat::expect_error(calc_analyte_mass_as_element(K = 1, Asp_iso1 = 0.99, Asp_iso2 = 0.01, As_iso1 = 0.5, As_iso2 = 0, N_sp = 1))
 
     testthat::expect_error(calc_N_sp(1, 2, 3, 4, "test"))
+
     testthat::expect_message(calc_massbias(NULL, 1, 2))
     testthat::expect_message(calc_massbias(1, 1, "test"))
+
+    testthat::expect_message(calc_massflow(1:10))
+
+    testthat::expect_error(calc_cali_mod(data.frame(x=1, y=2)))
+    testthat::expect_error(calc_cali_mod(data.frame(x=1:5, y=c(seq(2,8,2), NA))))
+
+    testthat::expect_message(ensure_that(3 < 2, opt = "message"))
+    testthat::expect_warning(ensure_that(3 < 2, opt = "warn"))
+    testthat::expect_error(ensure_that(3 < 2, opt = "stop"))
+    testthat::expect_error(ensure_that(3 < 2, opt = "test"))
+
+    testthat::expect_error(limit_digits(data.frame(x=1:5, y=seq(0.123, 4.123, 1)), n=2, cols=3))
   }
 )
 
