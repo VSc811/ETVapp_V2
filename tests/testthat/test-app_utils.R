@@ -1,26 +1,41 @@
 testthat::test_that(
-  desc = "Test that app_utils works",
+  desc = "Test that laply_base and ldply_base works",
   code = {
     lst <- list(a = 1:3, b = 4:6, c = 7:9)
-    test <- laply_base(lst, function(x) x[1:2], .drop = FALSE)
+    test1 <- laply_base(lst, function(x) x[1:2], .drop = FALSE)
+    test2 <- ldply_base(lst, function(x) x[1:2])
 
-    testthat::expect_true(is.matrix(test))
-    testthat::expect_equal(nrow(test), length(lst))
-    testthat::expect_equal(ncol(test), 2)
-    testthat::expect_null(colnames(test), 2)
+    testthat::expect_true(is.matrix(test1))
+    testthat::expect_true(is.data.frame(test2))
+    testthat::expect_equal(nrow(test1), length(lst))
+    testthat::expect_equal(nrow(test2), length(lst))
+    testthat::expect_equal(ncol(test1), 2)
+    testthat::expect_equal(ncol(test2), 2)
+    testthat::expect_null(colnames(test1), 2)
+    testthat::expect_equal(colnames(test2), c("1", "2"))
+  }
+)
 
+testthat::test_that(
+  desc = "Test that str_sort_num works",
+  code = {
     x <- paste0("File", c(20, 1, 9, 11, 32, 100))
     testthat::expect_equal(str_sort_num(x), c("File1", "File9", "File11", "File20", "File32", "File100"))
     if (nzchar(Sys.getlocale("LC_COLLATE")) && Sys.getlocale("LC_COLLATE")=="German_Germany.utf8") {
-      # $$JL both tests below work only in German locales as expected due to different sorting of letters
       x <- c("Z1", x, "a", "Z10", "z1", "z2")
-      test2 <- str_sort_num(x)
+      test1 <- str_sort_num(x)
       x <- c("b1_3", "b2_1_3", x)
-      test3 <- str_sort_num(x)
-      testthat::expect_equal(test2[1], "a")
-      testthat::expect_equal(test3[2], "b1_3")
-    }
+      test2 <- str_sort_num(x)
 
+      testthat::expect_equal(test1[1], "a")
+      testthat::expect_equal(test2[2], "b1_3")
+    }
+  }
+)
+
+testthat::test_that(
+  desc = "Test that calc functions works",
+  code = {
     N_sp <- calc_N_sp(1, 2, 3, 4, 5)
 
     testthat::expect_true(is.numeric(N_sp))
@@ -32,15 +47,14 @@ testthat::test_that(
     testthat::expect_equal(amae, 0.70, tolerance = 0.01)
 
     mb_imp <- ETVapp::ETVapp_testdata[["oIDMS"]][["Massbias"]]
-    mb_peaks <- ldply_base(1:length(mb_imp), function(i) {
-    get_isoratio(mb_imp[[i]], iso1_col = "117Sn", iso2_col = "122Sn",
+    mb_peaks <- get_isoratio(mb_imp, iso1_col = "117Sn", iso2_col = "122Sn",
                  PPmethod = "Peak (manual)", peak_start = 70, peak_end = 105)
-      })
     mb_values <- calc_massbias(mb_peaks[,"R_m"], As_iso1 = 7.68, As_iso2 = 4.63)
 
     testthat::expect_true(is.numeric(mb_values))
     testthat::expect_equal(length(mb_values), length(mb_imp))
     testthat::expect_equal(mb_values[1], (7.68 / 4.63) / mb_peaks[1, "R_m"])
+    testthat::expect_null(calc_massbias(1, 1, "test"))
 
     mf <- calc_massflow(1:10)
     testthat::expect_true(is.numeric(mf))
@@ -94,7 +108,13 @@ testthat::test_that(
   desc = "Test that app_utils messages work",
   code = {
     testthat::expect_message(calc_analyte_mass_as_element(R_m = 0.7, K = 1, Asp_iso1 = 0.99, Asp_iso2 = 0.01, As_iso1 = 0.5, As_iso2 = 0.4, N_sp = 1))
+    testthat::expect_error(calc_analyte_mass_as_element(R_m = "test", K = 1, Asp_iso1 = 0.99, Asp_iso2 = 0.01, As_iso1 = 0.5, As_iso2 = 0.4, N_sp = 1))
+    testthat::expect_error(calc_analyte_mass_as_element(R_m = 0.7, K = 1, Asp_iso1 = 0.99, Asp_iso2 = 0.01, As_iso1 = 0.5, As_iso2 = 0, N_sp = 1))
+    testthat::expect_error(calc_analyte_mass_as_element(K = 1, Asp_iso1 = 0.99, Asp_iso2 = 0.01, As_iso1 = 0.5, As_iso2 = 0, N_sp = 1))
+
+    testthat::expect_error(calc_N_sp(1, 2, 3, 4, "test"))
     testthat::expect_message(calc_massbias(NULL, 1, 2))
+    testthat::expect_message(calc_massbias(1, 1, "test"))
   }
 )
 

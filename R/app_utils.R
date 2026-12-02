@@ -68,6 +68,8 @@ laply_base <- function(.data, .fun, ..., .drop = TRUE) {
 #'
 #' A base R implementation to sort strings according to first number within string.
 #'
+#' @details The output depends on the locale due to different letter sorting.
+#'
 #' @param x character vector.
 #' @examples
 #' x <- paste0("File", c(20, 1, 9, 11, 32, 100))
