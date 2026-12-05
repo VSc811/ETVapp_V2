@@ -1,26 +1,27 @@
-Package: ETVapp
 Type: Package
-Title: ETV/ICP-MS and -OES data processing functions and Shiny-App
+Package: ETVapp
+Title: ETVapp: A comprehensive data evaluation and visualization tool for
+    ETV/ICP-MS applications
 Version: 0.4.3
-Date: 2026-08-07
+Date: 2026-12-05
 Authors@R: c(
-    person("Vera", "Scharek", email = "vera.scharek@bam.de", role = c("aut", "ctb")),
-    person("Jan", "Lisec", , "jan.lisec@bam.de", role = c("cre", "aut"),
-           comment = c(ORCID = "0000-0003-1220-2286"))
+    person("Vera", "Scharek", , "vera.scharek@gmx.de", role = c("aut", "cre"),
+           comment = c(ORCID = "0009-0003-5714-4793")),
+    person("Jan", "Lisec", , "jan.lisec@bam.de", role = "aut",
+           comment = c(ORCID = "0000-0003-1220-2286")),
+    person("Tommy", "Kröger", , "tommy.kroeger@hu-berlin.de", role = "ctb"),
+    person("Heike", "Traub", , "heike.traub@bam.de", role = "ctb"),
+    person("Björn", "Meermann", , "bjoern.meermann@bam.de", role = "ctb",
+           comment = c(ORCID = "0000-0002-8636-0765"))
   )
-Description: Processing functions including a Shiny-App to evaluate data from (online) 
-    Isotope dilution mass spectrometry experiments and other ETV/ICP-MS and -OES 
-    based measurements. The package provides a generalized import function for
-    typical data formats, different universal signal processing functions 
-    (smoothing, peak picking etc.) and workflow specific output functions for
-    tabulated results. A Shiny-App allows low level access to potential workflows
-    while several vignettes show examples for the more versatile approach of
-    combining package functions in reproducible processing scipts.
-URL: https://janlisec.github.io/ETVapp
-BugReports: https://github.com/janlisec/ETVapp/issues
-License: GPL (>= 3)
-Encoding: UTF-8
-LazyData: true
+Description: Four different workflows covering common calibration
+    strategies for solid sampling: (i) External calibration, (ii) external
+    gas calibration, (iii) IDMS, and (iv) on-line IDMS, are included.
+    Simple algorithms enable automated signal processing and peak
+    evaluation without the need for additional software, assessing all
+    mass-to-charge (m/z) traces. File formats from the most common ICP-MS
+    vendors are supported.
+License: Apache License (>= 2)
 Depends:
     R (>= 4.1.0)
 Imports:
@@ -28,16 +29,22 @@ Imports:
     bslib,
     config,
     DT,
+    grDevices,
     gt,
     markdown (>= 1.5.0),
     pracma,
     shiny,
     shinyjs,
-    shinyWidgets
+    shinyWidgets,
+    stats,
+    utils
 Suggests: 
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)
-VignetteBuilder: knitr
-Config/testthat/edition: 3
+VignetteBuilder: 
+    knitr
 Config/roxygen2/version: 8.1.1
+Config/testthat/edition: 3
+Encoding: UTF-8
+LazyData: true

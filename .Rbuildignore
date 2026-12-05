@@ -11,3 +11,4 @@
 ^rsconnect$
 ^\.github$
 ^manifest.json$
+^LICENSE\.md$
