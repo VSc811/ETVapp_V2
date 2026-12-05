@@ -376,6 +376,9 @@ extract_unique_number <- function(x) {
   # extract numbers
   number_matches <- regmatches(x, gregexpr("\\d+", x))
   max_len <- max(sapply(number_matches, length))
+  if (max_len == 0) {
+    return(NULL)
+  }
   # convert to matrix
   number_matrix <- t(sapply(number_matches, function(n) {
     length(n) <- max_len
