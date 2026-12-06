@@ -1,3 +1,15 @@
+# ETVapp (development version)
+
+## Revision
+
+* Workflow steps for the IDMS vignette added
+* Apache License added
+* DESCRIPTION and README updated
+
+## Major changes
+
+* Implemented unit parameter
+
 # ETVapp 0.4.3
 
 * GitHub CI set up
@@ -12,6 +24,6 @@
 # ETVapp 0.3.3
 
 * News.md set up.
-* testthat system set up.
+* testthat system set up
 * test implemented for *import_data()* and *get_peakdata()*
 * new exported function *extract_unique_numer()*
